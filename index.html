@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joyeux Anniversaire Mr KHORUGDHARRY</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #090b10;
+            --deep-blue: #0f1c3f;
+            --royal-blue: #1d4ed8;
+            --crimson-red: #dc2626;
+            --dark-red: #991b1b;
+            --pure-white: #ffffff;
+            --off-white: #f1f5f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-black);
+            color: var(--pure-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas pour les particules / confettis */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* =========================================
+           ARRIÈRE-PLAN PRINCIPAL (LE SITE DU MENU)
+           ========================================= */
+        #main-site {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            background: radial-gradient(circle at top right, var(--deep-blue), var(--bg-black) 60%),
+                        radial-gradient(circle at bottom left, rgba(153, 27, 27, 0.25), transparent 50%);
+            transition: filter 0.8s ease, transform 0.8s ease;
+        }
+
+        /* Classe appliquée quand un overlay est actif */
+        .blurred {
+            filter: blur(14px) brightness(0.6);
+            transform: scale(0.98);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .menu-container {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(15, 28, 63, 0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-top: 4px solid var(--crimson-red);
+            border-bottom: 4px solid var(--royal-blue);
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8),
+                        0 0 30px rgba(29, 78, 216, 0.2);
+            position: relative;
+        }
+
+        .menu-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--royal-blue), var(--crimson-red));
+            color: var(--pure-white);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            margin-bottom: 1rem;
+        }
+
+        .menu-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.3rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+            font-size: 1.05rem;
+        }
+
+        .course-item {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .course-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .course-item:last-of-type {
+            border-bottom: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .course-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: var(--crimson-red);
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .course-label::before,
+        .course-label::after {
+            content: "";
+            height: 1px;
+            width: 25px;
+            background: var(--royal-blue);
+        }
+
+        .course-dish {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.45rem;
+            color: var(--pure-white);
+            font-weight: 600;
+        }
+
+        .surprise-text {
+            color: #f87171;
+            text-shadow: 0 0 15px rgba(220, 38, 38, 0.6);
+            font-style: italic;
+        }
+
+        /* =========================================
+           BOUTONS GÉNÉRIQUES
+           ========================================= */
+        .btn {
+            background: linear-gradient(135deg, var(--royal-blue), #1e40af);
+            color: var(--pure-white);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.85rem 2.2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.4);
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(220, 38, 38, 0.5);
+            background: linear-gradient(135deg, var(--crimson-red), var(--dark-red));
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, var(--crimson-red), var(--dark-red));
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--pure-white);
+        }
+
+        /* =========================================
+           OVERLAYS (FOREGROUND FLOUTANT LE FOND)
+           ========================================= */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 11, 16, 0.55);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* =========================================
+           ÉTAPE 1 : L'ENVELOPPE 3D INTERACTIVE
+           ========================================= */
+        .envelope-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .envelope-hint {
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--pure-white);
+            background: rgba(29, 78, 216, 0.3);
+            border: 1px solid var(--royal-blue);
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        .envelope {
+            position: relative;
+            width: 320px;
+            height: 210px;
+            background: linear-gradient(145deg, #0f1c3f, #090b10);
+            border: 2px solid var(--royal-blue);
+            border-radius: 10px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(29, 78, 216, 0.4);
+            transition: transform 0.5s ease;
+        }
+
+        .envelope-wrapper:hover .envelope {
+            transform: scale(1.03);
+        }
+
+        /* Rabat supérieur */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 158px solid transparent;
+            border-right: 158px solid transparent;
+            border-top: 115px solid #162a5c;
+            transform-origin: top;
+            transition: transform 0.7s ease, z-index 0.3s;
+            z-index: 4;
+        }
+
+        /* Côtés et bas de l'enveloppe */
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 158px solid #0c1633;
+            border-right: 158px solid #0c1633;
+            border-bottom: 105px solid #112047;
+            border-top: 100px solid transparent;
+            border-radius: 0 0 8px 8px;
+            z-index: 3;
+        }
+
+        /* Sceau de cire rouge */
+        .wax-seal {
+            position: absolute;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 54px;
+            height: 54px;
+            background: radial-gradient(circle, var(--crimson-red), var(--dark-red));
+            border: 2px solid #fca5a5;
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--pure-white);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.8);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Animation ouverture enveloppe */
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Carte qui sort de l'enveloppe */
+        .birthday-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -40%) scale(0.7);
+            width: 90%;
+            max-width: 520px;
+            background: var(--pure-white);
+            color: var(--bg-black);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-top: 6px solid var(--crimson-red);
+            border-bottom: 6px solid var(--royal-blue);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .birthday-card.revealed {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .birthday-card h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.85rem;
+            color: var(--deep-blue);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .birthday-card h1 span {
+            color: var(--crimson-red);
+            display: block;
+            font-size: 2.1rem;
+            margin-top: 0.3rem;
+        }
+
+        .verse-box {
+            background: var(--off-white);
+            border-left: 4px solid var(--royal-blue);
+            padding: 1rem 1.2rem;
+            margin: 1.5rem 0 2rem;
+            border-radius: 0 8px 8px 0;
+            text-align: left;
+        }
+
+        .verse-ref {
+            font-weight: 700;
+            color: var(--crimson-red);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.3rem;
+        }
+
+        .verse-text {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #1e293b;
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        /* =========================================
+           ÉTAPE 2 : LA LETTRE DE KIKI
+           ========================================= */
+        .letter-modal {
+            max-width: 540px;
+            width: 100%;
+            background: linear-gradient(160deg, #ffffff, #f8fafc);
+            color: var(--bg-black);
+            padding: 3rem 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            border: 2px solid var(--royal-blue);
+            position: relative;
+            text-align: center;
+            transform: translateY(30px);
+            transition: transform 0.5s ease;
+        }
+
+        .overlay.active .letter-modal {
+            transform: translateY(0);
+        }
+
+        .letter-modal::before {
+            content: "✉";
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--crimson-red);
+            color: var(--pure-white);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(220, 38, 38, 0.5);
+        }
+
+        .letter-content {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            line-height: 1.75;
+            color: #0f172a;
+            margin-bottom: 2.2rem;
+        }
+
+        .letter-highlight {
+            color: var(--crimson-red);
+            font-weight: 700;
+        }
+
+        /* =========================================
+           ÉTAPE 4 & 5 : INVITATION & POP-UP FINAL
+           ========================================= */
+        .popup-card {
+            max-width: 480px;
+            width: 100%;
+            background: linear-gradient(145deg, #0f1c3f, #090b10);
+            border: 2px solid var(--crimson-red);
+            border-radius: 20px;
+            padding: 2.8rem 2rem;
+            text-align: center;
+            color: var(--pure-white);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(220, 38, 38, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .overlay.active .popup-card {
+            transform: scale(1);
+        }
+
+        .popup-card h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.7rem;
+            margin-bottom: 1rem;
+            color: var(--pure-white);
+        }
+
+        .popup-card p {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .response-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .msg-yes {
+            background: rgba(29, 78, 216, 0.3);
+            border: 1px solid var(--royal-blue);
+            color: #93c5fd;
+        }
+
+        .msg-no {
+            background: rgba(220, 38, 38, 0.25);
+            border: 1px solid var(--crimson-red);
+            color: #fca5a5;
+        }
+
+        .final-kiss {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 1rem 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .menu-title { font-size: 1.8rem; }
+            .birthday-card h1 { font-size: 1.45rem; }
+            .birthday-card h1 span { font-size: 1.65rem; }
+            .letter-content { font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas pour les confettis bleu / rouge / blanc -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==========================================================
+         ARRIÈRE-PLAN : LE SITE AVEC LE MENU DU DÎNER
+         ========================================================== -->
+    <main id="main-site" class="blurred">
+        <div class="menu-container">
+            <span class="menu-badge">Édition Spéciale Anniversaire</span>
+            <h1 class="menu-title">Dîner de Gala</h1>
+            <p class="menu-subtitle">Préparé avec attention pour Mr KHORUGDHARRY</p>
+
+            <div class="course-item">
+                <div class="course-label">Entrée</div>
+                <div class="course-dish">Baisé doré sur fraîcheur verte</div>
+            </div>
+
+            <div class="course-item">
+                <div class="course-label">Plat de résistance</div>
+                <div class="course-dish">Bouquet blanc sous un manteau d'or fondant</div>
+            </div>
+
+            <div class="course-item">
+                <div class="course-label">Dessert</div>
+                <div class="course-dish surprise-text">Surprise veloutée d'un soir à Venise !</div>
+            </div>
+
+            <button class="btn btn-red" onclick="openInvitation()">Continuer</button>
+        </div>
+    </main>
+
+    <!-- ==========================================================
+         ÉTAPE 1 : OVERLAY ENVELOPPE + CARTE ANNIVERSAIRE & VERSET
+         ========================================================== -->
+    <div id="step1-overlay" class="overlay active">
+        <div id="envelope-trigger" class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="envelope-hint">Cliquez sur l'enveloppe</div>
+            <div id="envelope-box" class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="wax-seal">K</div>
+                <div class="envelope-pocket"></div>
+            </div>
+        </div>
+
+        <!-- Carte qui sort de l'enveloppe -->
+        <div id="birthday-card" class="birthday-card">
+            <h1>JOYEUX ANNIVERSAIRE <span>Mr KHORUGDHARRY !</span></h1>
+            
+            <div class="verse-box">
+                <div class="verse-ref">Genèse 27 : 28</div>
+                <div class="verse-text">
+                    « Que Dieu te donne de la rosée du ciel et de la graisse de la terre, du blé et du vin en abondance ! »
+                </div>
+            </div>
+
+            <button class="btn" onclick="goToLetter()">Continuer</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         ÉTAPE 2 : OVERLAY LETTRE DE KIKI
+         ========================================================== -->
+    <div id="step2-overlay" class="overlay">
+        <div class="letter-modal">
+            <p class="letter-content">
+                « Pour différencier ce jour des autres, même si pour vous ce n'est qu'un jour normal, pour votre <span class="letter-highlight">Kiki</span> ça ne l'est pas, voici un menu spécial pour le dîner : »
+            </p>
+            <button class="btn btn-red" onclick="revealMainSite()">Continuer</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         ÉTAPE 4 : OVERLAY INVITATION À DÎNER (OUI / NON)
+         ========================================================== -->
+    <div id="step4-overlay" class="overlay">
+        <div class="popup-card">
+            <h2>Invitation Officielle</h2>
+            <p>Acceptez-vous cette invitation à dîner ce soir ?</p>
+            
+            <div id="choice-buttons" class="btn-group">
+                <button class="btn" onclick="handleChoice(true)">Oui</button>
+                <button class="btn btn-outline" onclick="handleChoice(false)">Non</button>
+            </div>
+
+            <div id="choice-feedback" class="response-message"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         ÉTAPE 5 : POP-OUT FINAL ("À CE SOIR GROS BISOUS")
+         ========================================================== -->
+    <div id="step5-overlay" class="overlay">
+        <div class="popup-card" style="border-color: var(--royal-blue);">
+            <span class="menu-badge">Rendez-vous ce soir</span>
+            <div class="final-kiss">À ce soir gros bisous !</div>
+            <p style="margin-bottom: 1.5rem;">Tout est prêt pour fêter ça comme il se doit.</p>
+            <button class="btn btn-red" onclick="closeFinalPopup()">Voir le menu</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           LOGIQUE DE NAVIGATION ENTRE LES ÉTAPES
+           ========================================= */
+        let envelopeOpened = false;
+
+        function openEnvelope() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+
+            const envelope = document.getElementById('envelope-box');
+            const hint = document.querySelector('.envelope-hint');
+            const card = document.getElementById('birthday-card');
+
+            envelope.classList.add('open');
+            hint.style.opacity = '0';
+
+            // Lancer les confettis bleu, rouge, blanc
+            launchConfetti();
+
+            // Faire sortir la carte après l'ouverture du rabat
+            setTimeout(() => {
+                document.getElementById('envelope-trigger').style.display = 'none';
+                card.classList.add('revealed');
+            }, 650);
+        }
+
+        function goToLetter() {
+            document.getElementById('step1-overlay').classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('step2-overlay').classList.add('active');
+            }, 300);
+        }
+
+        function revealMainSite() {
+            // Enlève le floutage du site principal et ferme l'overlay
+            document.getElementById('step2-overlay').classList.remove('active');
+            document.getElementById('main-site').classList.remove('blurred');
+        }
+
+        function openInvitation() {
+            // Floute à nouveau le fond et affiche l'invitation Oui/Non
+            document.getElementById('main-site').classList.add('blurred');
+            document.getElementById('step4-overlay').classList.add('active');
+        }
+
+        function handleChoice(isYes) {
+            const feedback = document.getElementById('choice-feedback');
+            const btnGroup = document.getElementById('choice-buttons');
+
+            btnGroup.style.display = 'none';
+            feedback.style.display = 'block';
+
+            if (isYes) {
+                feedback.className = 'response-message msg-yes';
+                feedback.innerHTML = "Excellent ! Vous avez fait le bon choix !";
+            } else {
+                feedback.className = 'response-message msg-no';
+                feedback.innerHTML = "Oups, vous n'avez pas le choix, ça sera un <strong>OUI</strong> alors !";
+            }
+
+            launchConfetti();
+
+            // Transition automatique vers le pop-out final
+            setTimeout(() => {
+                document.getElementById('step4-overlay').classList.remove('active');
+                setTimeout(() => {
+                    document.getElementById('step5-overlay').classList.add('active');
+                    launchConfetti();
+                }, 400);
+            }, 2400);
+        }
+
+        function closeFinalPopup() {
+            document.getElementById('step5-overlay').classList.remove('active');
+            document.getElementById('main-site').classList.remove('blurred');
+        }
+
+        /* =========================================
+           SYSTÈME DE CONFETTIS (BLEU, ROUGE, BLANC)
+           ========================================= */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            const colors = ['#1d4ed8', '#dc2626', '#ffffff', '#3b82f6', '#ef4444'];
+            for (let i = 0; i < 90; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 6 - 3
+                });
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.angle += p.spin;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.angle * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+
+                if (p.y > canvas.height) {
+                    particles.splice(index, 1);
+                }
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+    </script>
+</body>
+</html>
